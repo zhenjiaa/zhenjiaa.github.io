@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGICode — Modeling 3D Assets with Geometry-Informed Code</title>
+<meta name="citation_author" content="Zhenjia Li">
+<meta name="citation_author" content="Jinrang Jia">
+<meta name="citation_author" content="Yifeng Shi">
+<meta name="citation_author" content="Xinliang Wang">
+<meta name="citation_author" content="Mingwei Xing">
+<meta name="description" content="Explore geometry-guided synthesis of Blender programs, compare source meshes and reconstructions, and explore the single-image modeling benchmark.">
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="image" href="assets/film_poster.webp?v=0d6e28288f">
+<link rel="stylesheet" href="style.css?v=3efd28f4fd">
+<script src="config.js?v=422a2b4b78" defer></script>
+<script src="stool.js" defer></script>
+<script src="measurements.js" defer></script>
+<script src="geometry-tools.js" defer></script>
+<script src="assets/hls-1.6.13.light.min.js" defer></script>
+<script src="main.js?v=c680307e95" defer></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.3" ry="9.6"/><path d="M2.5 12h19"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m6.4 6.5-5 5.5 5 5.5m11.2-11 5 5.5-5 5.5M14.6 3l-5.2 18"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5.2-10 5.2L2 7.2 12 2ZM2 12l10 5 10-5M2 16.7l10 5 10-5"/></symbol>
+<symbol id="figure" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="2.6"/><circle cx="8.5" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 5 5"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9.2 5v10L12 22l-9.2-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="arrows" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="author-arrow" viewBox="0 0 16 16"><path d="M3 13 13 3M3.5 3H13v9.5"/></symbol>
+<symbol id="repo" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8v1c0 5 12 1 12-1M12 16v-4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="logo" href="#overview"><img src="mark.svg" alt="">MAGICode</a>
+<nav id="nav"><a href="#overview" class="active" data-zh="概览">Overview</a><a href="#harness" data-zh="建模框架">Harness</a><a href="#dataset" data-zh="数据集">Dataset</a><a href="#bench" data-zh="评测基准">Benchmark</a></nav>
+<button id="language" aria-label="Switch language"><svg><use href="#lang"/></svg><span>中文</span></button>
+<button id="hamburger" aria-expanded="false" aria-controls="nav" aria-label="Navigation"><svg><use href="#menu"/></svg></button>
+</div></header>
+<main>
+<section id="overview">
+<div class="intro wrap">
+<h1><span class="word"><span class="magic"><span>M</span><span>A</span><span>G</span><span>I</span></span><span class="ending">Code</span><svg class="stars" aria-hidden="true" viewBox="0 0 60 60"><path d="M32 0C35 16 38 19 52 22C38 25 35 29 32 44C29 29 26 25 12 22C26 19 29 16 32 0Z"/><path d="M51 36Q52 45 60 46Q52 47 51 57Q49 47 41 46Q49 45 51 36Z"/></svg></span><span class="long"><b>M</b>odeling 3D <b>A</b>ssets with <span><b>G</b>eometry-<b>I</b>nformed <b>Code</b></span></span></h1>
+<div id="authors">
+<p class="byline">
+<a href="https://scholar.google.com/citations?user=fC_uBVsAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer">Zhenjia Li<svg aria-hidden="true"><use href="#author-arrow"/></svg></a>
+<a href="https://scholar.google.com/citations?user=fLcVZKkAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer">Jinrang Jia<svg aria-hidden="true"><use href="#author-arrow"/></svg></a>
+<a href="https://traffic-x.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Yifeng Shi, corresponding author">Yifeng Shi<sup aria-hidden="true">†</sup><svg aria-hidden="true"><use href="#author-arrow"/></svg></a>
+<a href="https://scholar.google.com/citations?user=IX_j3OEAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer">Xinliang Wang<svg aria-hidden="true"><use href="#author-arrow"/></svg></a>
+<span>Mingwei Xing</span>
+</p>
+</div>
+<div class="actions">
+<a class="pill" id="film-link" href="#film" hidden><svg aria-hidden="true"><use href="#play"/></svg><span data-zh="影片">Film</span></a>
+<a class="pill" id="repo-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#repo"/></svg>GitHub</a>
+<a class="pill" id="dataset-link" role="link" aria-disabled="true"><svg aria-hidden="true"><use href="#layers"/></svg><span data-zh="数据集（即将发布）">Dataset (coming soon)</span></a>
+</div>
+</div>
+<div class="wrap" id="film" hidden>
+<video playsinline preload="none" width="1920" height="1080" aria-label="MAGICode"></video>
+<button id="film-start" type="button" aria-label="Play MAGICode video">
+<span><svg aria-hidden="true"><use href="#play"/></svg></span><time></time>
+</button>
+</div>
+<div class="wrap" id="film-quality" hidden>
+ <span id="quality-label" data-zh="画质">Quality</span>
+ <div role="group" aria-labelledby="quality-label">
+  <button type="button" data-resolution="auto" aria-pressed="false" data-zh="自动" hidden>Auto</button>
+  <button type="button" data-resolution="720" aria-pressed="true" data-zh="720p 流畅">720p</button>
+  <button type="button" data-resolution="1080" aria-pressed="false" data-zh="1080p 高清">1080p HD</button>
+ </div>
+</div>
+<div class="wrap" id="viewer">
+<div class="compare" id="compare">
+<img id="out" loading="lazy" alt="Living room with furniture rebuilt from programs" draggable="false">
+<img id="highlight-layer" loading="lazy" alt="" draggable="false" aria-hidden="true">
+<img id="in" loading="lazy" alt="Original room geometry" draggable="false">
+<div class="label left"><svg><use href="#cube"/></svg><span id="source-label" data-zh="原始网格">Source mesh</span></div>
+<div class="label right"><svg><use href="#code"/></svg><span id="program-label" data-zh="代码重建">Program render</span></div>
+<div class="line"><div><svg><use href="#arrows"/></svg></div></div>
+<input type="range" min="0" max="100" value="43" id="slider" aria-label="Reveal source mesh or program output">
+<button type="button" id="highlight" aria-pressed="false" aria-controls="compare">
+<span class="highlight-switch" aria-hidden="true"></span><span data-zh="高亮重建资产">Highlight Rebuilt Assets</span>
+</button>
+<button class="expand" id="fullscreen" aria-label="Enlarge comparison" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+</div>
+<div class="control">
+<div class="views"><button id="prev" aria-label="Previous viewpoint"><svg class="flip"><use href="#next"/></svg></button>
+<span id="viewname" aria-live="polite">Living room</span>
+<button id="nextview" aria-label="Next viewpoint"><svg><use href="#next"/></svg></button></div>
+<div class="dots" id="dots"></div>
+<div class="seg" id="modes"><button data-mode="reveal" aria-pressed="true" data-zh="网格转渲染">Mesh to render</button><button data-mode="color" aria-pressed="false" data-zh="渲染对照">Renders</button><button data-mode="wire" aria-pressed="false" data-zh="网格对照">Meshes</button></div>
+</div>
+<div class="note comparison-note"><span data-zh="拖动分界线，比较同机位下的细节。整屋示例中，47 份程序重建了 50 处陈设。">Drag to compare the same camera view. In this apartment, 47 programs rebuild 50 furnishings.</span><button data-open="apartment" class="alink" data-zh="查看整屋对照 ↗">Compare the full apartment ↗</button></div>
+</div></section>
+<section class="wrap prose" id="abstract">
+<h2 data-zh="摘要">Abstract</h2>
+<div><p data-zh="三维网格记录了物体的表面形状。要用代码重建一个物体，还需要理解各部件如何成形、重复和连接。MAGICode 从网格中提取这些构造关系，把它们写成可在 Blender 中执行的 Python 程序。">A mesh describes the surface of a 3D object. Rebuilding it in code requires understanding how its parts take shape, repeat and connect. MAGICode infers these relationships from the mesh and expresses them in executable Blender Python programs.</p>
+<p data-zh="MAGICode 让几何智能体按需查询源网格，把局部形状、重复关系与整体装配写进同一份程序。材质智能体通过共享的区域编号为生成的表面匹配材质。最后，我们从多个视角对照重建结果与原件。">The geometry agent queries the source mesh as needed and writes a single program that describes how parts take shape, repeat and fit together. The material agent uses shared region IDs to match materials to surfaces. We then compare the reconstruction with the source from multiple views.</p>
+<p data-zh="生成的程序可与图像、几何和物理尺寸配对，构成 MAGICode-Data。MAGICode-Bench 则研究一个更受限的问题。只看一张物体图像和整体尺寸，模型能否直接写出可执行的建模程序？">MAGICode-Data pairs these programs with geometry, rendered views and physical dimensions. MAGICode-Bench asks how much of that structure a model can recover from a single image and the object's overall dimensions.</p></div>
+</section>
+<section class="wrap block" id="harness">
+<div class="kicker">01 <i></i> <span data-zh="建模框架">Harness</span></div>
+<h2>MAGICode Harness</h2>
+<p class="lead" data-zh="给定一个带材质的三维网格，MAGICode 让几何智能体构造形状，材质智能体还原外观。两者共享区域编号，最终交付一份能在 Blender 中独立运行的 Python 脚本和对应的三维资产。">MAGICode converts a textured mesh into a standalone Blender script and the 3D asset it builds. A geometry agent constructs the shape. A material agent recreates the appearance. Shared region IDs connect their work.</p>
+<div class="method-head">
+<h3 data-zh="从源网格到 Blender 程序">From Source Mesh to Blender Script</h3>
+<button class="alink" data-open="figures"><svg><use href="#expand"/></svg><span data-zh="完整方法图">Full method figure</span></button>
+</div>
+<div class="overview-art">
+<div id="overview-map" class="portion">
+<img loading="lazy" alt="MAGICode workflow">
+<span class="map-label map-title" data-zh="MAGICode 总体框架" aria-hidden="true">MAGICode Overview</span>
+<span class="map-label map-code" data-zh="生成几何程序" aria-hidden="true">Generate geometry code</span>
+<div class="map-zone" aria-hidden="true"></div>
+</div>
+</div>
+<div class="story" id="story"></div>
+<div class="route-head">
+<div class="method-head"><h3 data-zh="几何引导的整体程序生成">Geometry-Guided Whole-Object Programming</h3>
+<a class="alink" href="#geometry-tools"><span data-zh="探索几何工具 ↓">Explore geometry tools ↓</span></a></div>
+<p data-zh="只看渲染图，很难判断被遮挡的连接位置，也很难量准曲面如何变化。几何智能体按需查询源网格，把量到的尺寸和观察到的结构写成共享参数、重复规则和相对位置关系。这样，一份 Blender 程序就能描述整个物体如何构成。">Rendered views can hide joints and make subtle changes in curvature hard to measure. The geometry agent queries the source mesh where it needs more evidence. It turns measurements and structural relationships into shared parameters, repetition rules and relative placements in a single Blender program.</p>
+</div>
+<div id="route-body">
+<div class="guide" id="verification">
+<figure>
+<button class="diagram" data-open="figures"><span class="portion" id="detail"><img alt="" loading="lazy"></span><svg><use href="#expand"/></svg></button>
+<figcaption id="panel-id"></figcaption>
+</figure>
+<div id="explain"></div>
+</div>
+<div id="geometry-tools">
+<h3 data-zh="几何分析与量测">Geometry Analysis &amp; Measurement</h3>
+<p class="note" data-zh="几何智能体按需查询源网格，获取建模所需的尺寸和结构信息。">On-demand geometry queries give the agent the dimensions and structural details it needs from the source mesh.</p>
+<div class="query-workspace">
+<div class="query-tabs" role="group" aria-label="Geometry tools"></div>
+<div id="query-panel" class="plot">
+<div id="plot-art"></div>
+<div class="readout" aria-live="polite"></div>
+<div id="sample-buttons" hidden></div>
+<label id="measure-control" hidden><span></span><input type="range" min="0" step="1"><output></output></label>
+</div>
+</div>
+</div>
+</div>
+<div class="below method-foot">
+<button class="alink" data-open="code"><svg><use href="#code"/></svg><span data-zh="查看几何建模代码">Inspect geometry code</span></button></div>
+<div id="harness-results">
+<div class="result-head">
+<h3 id="result-heading" data-zh="网格转程序的评测结果">Mesh-to-Code Results</h3>
+<div class="result-options" role="group" aria-labelledby="result-heading">
+<button aria-pressed="true" aria-controls="result-quality" data-zh="重建质量">Quality</button>
+<button aria-pressed="false" aria-controls="result-cost" data-zh="生成开销">Cost</button>
+<button aria-pressed="false" aria-controls="result-ablation" data-zh="几何消融">Ablation</button>
+</div></div>
+<div class="result-view" id="result-quality">
+<p class="result-lead" data-zh="在 3DHarnessBench 上，我们从相同视角渲染原件和重建结果，对比彩图与灰模，并直接比较三维几何。">On 3DHarnessBench, we compare each reconstruction with its source mesh using color renders, untextured renders and 3D geometry.</p>
+<table aria-labelledby="result-heading" style="--methods:4">
+<thead><tr><th scope="col" data-zh="指标">Metric</th><th scope="col" data-zh="MeshCoder">MeshCoder</th><th scope="col">3DHarness<wbr>Bench</th><th scope="col">MAGICode<small data-zh="部件建模">Part-based</small></th><th scope="col">MAGICode<small data-zh="几何引导">Geometry-guided</small></th></tr></thead>
+<tbody>
+<tr><th scope="row" data-zh="彩图 · SigLIP2 ↑">Color · SigLIP2 ↑</th><td>0.757440</td><td>0.9659186</td><td>0.954873</td><td>0.958130</td></tr>
+<tr><th scope="row" data-zh="彩图 · DINOv3 ↑">Color · DINOv3 ↑</th><td>0.414246</td><td>0.9165152</td><td>0.893957</td><td>0.897253</td></tr>
+<tr><th scope="row" data-zh="灰模 · SigLIP2 ↑">Gray · SigLIP2 ↑</th><td>0.807854</td><td>0.98722</td><td>0.974336</td><td>0.978</td></tr>
+<tr><th scope="row" data-zh="灰模 · DINOv3 ↑">Gray · DINOv3 ↑</th><td>0.446</td><td>0.9629314</td><td>0.930154</td><td>0.938</td></tr>
+<tr><th scope="row" data-zh="Chamfer ↓">Chamfer ↓</th><td>0.046319</td><td>0.0007543</td><td>0.001885</td><td>0.001346</td></tr>
+<tr><th scope="row" data-zh="Uni3D · 3D ↔ 3D ↑">Uni3D · 3D ↔ 3D ↑</th><td>0.363</td><td>0.9741758</td><td>0.932718</td><td>0.9537</td></tr>
+<tr><th scope="row" data-zh="Uni3D · 图像 ↔ 3D ↑">Uni3D · Image ↔ 3D ↑</th><td>0.205421</td><td>0.35154</td><td>0.351758</td><td>0.3511</td></tr>
+</tbody></table>
+<p class="note" data-zh="论文 §6.2 · 三种 Harness 均使用 6.2 Sol。各方法的有效样本数不同。MeshCoder 有 94 件完成评分，彩图使用默认材质。">Paper §6.2 · The three harnesses use 6.2 Sol. Valid sample counts differ. MeshCoder scores cover 94 assets with default materials.</p>
+</div>
+<div class="result-view" id="result-cost" hidden>
+<p class="result-lead" data-zh="几何引导方法比部件建模使用更多 Token，耗时从 269.9 秒降至 228.5 秒。">With geometry guidance, generation time falls from 269.9 to 228.5 seconds while token use rises from 443,318 to 570,774.</p>
+<table aria-labelledby="result-heading" style="--methods:3">
+<thead><tr><th scope="col" data-zh="指标">Metric</th><th scope="col">3DHarness<wbr>Bench</th><th scope="col">MAGICode<small data-zh="部件建模">Part-based</small></th><th scope="col">MAGICode<small data-zh="几何引导">Geometry-guided</small></th></tr></thead>
+<tbody>
+<tr><th scope="row" data-zh="Token 消耗 ↓">Tokens ↓</th><td>3,396,325</td><td>443,318</td><td>570,774</td></tr>
+<tr><th scope="row" data-zh="耗时（秒）↓">Time (s) ↓</th><td>725.81</td><td>269.90</td><td>228.5</td></tr>
+<tr><th scope="row" data-zh="失败重试次数 ↓">Retries ↓</th><td>2</td><td>2</td><td>1</td></tr>
+</tbody></table>
+<p class="note" data-zh="论文 §6.2 · 在 3DHarnessBench 上使用 6.2 Sol。论文未列出 MeshCoder 的开销。">Paper §6.2 · 3DHarnessBench with 6.2 Sol. MeshCoder has no reported cost figures.</p>
+</div>
+<div class="result-view" id="result-ablation" hidden>
+<p class="result-lead" data-zh="在另选的 50 件资产上，从全局视图到加入局部结构，再到使用完整工具集，Chamfer 距离依次降至 50.95、25.60 和 18.42（×10⁻⁵）。">On 50 separately sampled assets, adding local structure and then the full set of geometry tools reduces Chamfer distance from 50.95 to 25.60 to 18.42 (×10⁻⁵).</p>
+<table aria-labelledby="result-heading" style="--methods:3">
+<thead><tr><th scope="col" data-zh="指标">Metric</th><th scope="col" data-zh="全局视图">Global views</th><th scope="col" data-zh="＋局部结构">+ Local structure</th><th scope="col" data-zh="完整工具集">Full toolset</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-zh="灰模 · SigLIP2 ↑">Gray · SigLIP2 ↑</th><td>0.9467</td><td>0.9504</td><td>0.9670</td></tr>
+<tr><th scope="row" data-zh="灰模 · DINOv3 ↑">Gray · DINOv3 ↑</th><td>0.8422</td><td>0.8564</td><td>0.8919</td></tr>
+<tr><th scope="row" data-zh="Chamfer（×10⁻⁵）↓">Chamfer (×10⁻⁵) ↓</th><td>50.95</td><td>25.60</td><td>18.42</td></tr>
+<tr><th scope="row" data-zh="Uni3D · 3D ↔ 3D ↑">Uni3D · 3D ↔ 3D ↑</th><td>0.8752</td><td>0.9023</td><td>0.9184</td></tr>
+<tr><th scope="row" data-zh="Token 消耗 ↓">Tokens ↓</th><td>467K</td><td>645K</td><td>731K</td></tr>
+</tbody></table>
+<p class="note" data-zh="论文 §6.3 · 消融实验使用内部数据集的 50 件样本。表中 Chamfer 距离以 10⁻⁵ 为单位。">Paper §6.3 · A separate sample of 50 internal assets. Chamfer distance is shown in units of 10⁻⁵.</p>
+</div>
+</div>
+</section>
+<section class="wrap block" id="dataset">
+<div class="kicker">02 <i></i> <span data-zh="数据集">Dataset</span></div><div class="dataset-heading">
+<h2>MAGICode-Data</h2>
+<button id="autoplay" aria-controls="asset-gallery">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg>
+</button>
+</div>
+<div id="asset-gallery" class="gallery" role="region" tabindex="0"><div class="strip"></div></div>
+<div class="stats">
+<div>200,000<small data-zh="原始资产">Raw assets</small></div>
+<div>84,144<small data-zh="质量与逻辑过滤">Quality &amp; logic filtering</small></div>
+<div>46,889<small data-zh="材质&amp;几何去重">Material &amp; geometry deduplication</small></div>
+<div>17,785<small data-zh="MAGICode-17k 选集">MAGICode-17k selection</small></div>
+</div>
+<button class="dataset-figure" data-open="collection" aria-haspopup="dialog">
+<img loading="lazy" width="2490" height="2000" src="assets/collection.webp" alt="MeshCoder · 3DCodeData · Sand3D · MAGICode-17k">
+</button>
+<table id="dataset-scores" class="dataset-scores">
+<thead><tr>
+<th scope="col" data-zh="数据集">Dataset</th>
+<th scope="col">Vendi Score</th>
+<th scope="col">Q-Align Aesthetic</th>
+<th scope="col">Q-Align Quality</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">MeshCoder</th><td>6.74</td><td>2.613</td><td>4.081</td></tr>
+<tr><th scope="row">3DCodeData</th><td>9.72</td><td>2.651</td><td>4.196</td></tr>
+<tr><th scope="row">Sand3D</th><td>25.78</td><td>2.651</td><td>4.222</td></tr>
+<tr><th scope="row">MAGICode-17k</th><td>39.45</td><td>2.945</td><td>4.309</td></tr>
+</tbody>
+</table>
+</section>
+<section class="wrap block" id="bench">
+<div class="kicker">03 <i></i> <span data-zh="评测基准">Benchmark</span></div>
+<h2>MAGICode-Bench</h2>
+<p class="lead" data-zh="各模型的评测结果将陆续在此公布。">Model scores will appear here as they become available.</p>
+<div id="bench-setup">
+<h3 data-zh="评测指标">Metrics</h3>
+<div class="metric-picker">
+<ul id="criteria">
+<li><button type="button" id="metric-exec" aria-expanded="false" aria-controls="about-exec"><span data-zh="执行成功率">Execution Success Rate</span> <em>↑</em></button></li>
+<li><button type="button" id="metric-lpips" aria-expanded="false" aria-controls="about-lpips">LPIPS <em>↓</em></button></li>
+<li><button type="button" id="metric-iou" aria-expanded="false" aria-controls="about-iou">Silhouette IoU <em>↑</em></button></li>
+<li><button type="button" id="metric-visible" aria-expanded="false" aria-controls="about-visible">Visible F-score <em>↑</em></button></li>
+<li><button type="button" id="metric-cd" aria-expanded="false" aria-controls="about-cd">Chamfer Distance <em>↓</em></button></li>
+</ul>
+<div class="metric-info" id="about-exec" role="region" aria-labelledby="metric-exec" hidden>
+<p data-zh="衡量提交的程序中，有多少能在 Blender 中独立运行并生成有效、非空的三维几何。">Measures the fraction of submitted scripts that run independently in Blender and produce valid, nonempty geometry.</p>
+<div class="metric-math">
+<math display="block"><msub><mi>R</mi><mtext>exec</mtext></msub><mo>=</mo><mfrac><msub><mi>N</mi><mtext>success</mtext></msub><msub><mi>N</mi><mtext>all</mtext></msub></mfrac></math>
+</div>
+<p class="metric-key"><var>N<sub>success</sub></var> <span data-zh="是成功生成有效几何的程序数，">counts successful scripts and</span> <var>N<sub>all</sub></var> <span data-zh="是提交的程序总数。">counts all submissions.</span></p>
+</div>
+<div class="metric-info" id="about-lpips" role="region" aria-labelledby="metric-lpips" hidden>
+<p data-zh="比较输入图与同机位重建图在多层视觉特征上的感知差异。">Measures perceptual differences between the input image and the reconstruction rendered from the same camera.</p>
+<div class="metric-math">
+<math display="block"><mtext>LPIPS</mtext><mo>=</mo><munder><mo>∑</mo><mi>ℓ</mi></munder><mfrac><mn>1</mn><msub><mi>N</mi><mi>ℓ</mi></msub></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mrow><mo>‖</mo><msub><mi>w</mi><mi>ℓ</mi></msub><mo>⊙</mo><mi>Δ</mi><msub><mi>f</mi><mrow><mi>ℓ</mi><mi>i</mi></mrow></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>
+</div>
+<p class="metric-key"><var>Δf<sub>ℓi</sub></var> <span data-zh="表示第 ℓ 层位置 i 的归一化特征差，">is the difference in normalized features at position i in layer ℓ.</span> <var>w<sub>ℓ</sub></var> <span data-zh="为通道权重，">gives channel weights and</span> <var>N<sub>ℓ</sub></var> <span data-zh="为空间位置数。">counts spatial positions.</span> <a href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf" target="_blank" rel="noopener noreferrer" data-zh="原论文 ↗">Original paper ↗</a></p>
+</div>
+<div class="metric-info" id="about-iou" role="region" aria-labelledby="metric-iou" hidden>
+<p data-zh="衡量重建物体与参考物体在输入视角下的轮廓重合程度。">Measures how closely the reconstructed and reference silhouettes overlap in the input view.</p>
+<div class="metric-math">
+<math display="block"><mtext>IoU</mtext><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>M</mi><mtext>pred</mtext></msub><mo>∩</mo><msub><mi>M</mi><mtext>gt</mtext></msub><mo>|</mo></mrow><mrow><mo>|</mo><msub><mi>M</mi><mtext>pred</mtext></msub><mo>∪</mo><msub><mi>M</mi><mtext>gt</mtext></msub><mo>|</mo></mrow></mfrac></math>
+</div>
+<p class="metric-key"><var>M<sub>pred</sub></var> <span data-zh="和">and</span> <var>M<sub>gt</sub></var> <span data-zh="分别为重建图和参考图的前景掩码，|·| 表示像素数。">are the reconstructed and reference foreground masks. |·| counts pixels.</span></p>
+</div>
+<div class="metric-info" id="about-visible" role="region" aria-labelledby="metric-visible" hidden>
+<p data-zh="衡量输入视角下可见表面的重建精度与完整性。">Measures the accuracy and completeness of surfaces visible from the input camera.</p>
+<div class="metric-math">
+<math display="block"><msub><mi>F</mi><mtext>vis</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>P</mi><mi>τ</mi></msub><msub><mi>R</mi><mi>τ</mi></msub></mrow><mrow><msub><mi>P</mi><mi>τ</mi></msub><mo>+</mo><msub><mi>R</mi><mi>τ</mi></msub></mrow></mfrac></math>
+</div>
+<p class="metric-key"><var>P<sub>τ</sub></var> <span data-zh="和">and</span> <var>R<sub>τ</sub></var> <span data-zh="分别为精确率和召回率，即重建点和参考点中与另一点集的最近距离小于 τ 的比例。">are precision and recall, the fractions of reconstructed and reference points whose nearest neighbor in the other set is closer than τ.</span></p>
+</div>
+<div class="metric-info" id="about-cd" role="region" aria-labelledby="metric-cd" hidden>
+<p data-zh="衡量两个物体完整表面的双向几何差异，包括输入图中被遮挡的区域。">Measures the bidirectional distance between complete surfaces, including regions hidden in the input view.</p>
+<div class="metric-math metric-cd">
+<math display="block"><mtext>CD</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mo>|</mo><mi>P</mi><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>p</mi><mo>∈</mo><mi>P</mi></mrow></munder><munder><mo>min</mo><mrow><mi>q</mi><mo>∈</mo><mi>Q</mi></mrow></munder><msubsup><mrow><mo>‖</mo><mi>p</mi><mo>−</mo><mi>q</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>
+<math display="block"><mo>+</mo><mfrac><mn>1</mn><mrow><mo>|</mo><mi>Q</mi><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>q</mi><mo>∈</mo><mi>Q</mi></mrow></munder><munder><mo>min</mo><mrow><mi>p</mi><mo>∈</mo><mi>P</mi></mrow></munder><msubsup><mrow><mo>‖</mo><mi>q</mi><mo>−</mo><mi>p</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>
+</div>
+<p class="metric-key" data-zh="P 和 Q 分别是重建表面与参考表面的采样点集，|P| 和 |Q| 表示各自的点数。">P and Q are points sampled from the reconstructed and reference surfaces. |P| and |Q| are their respective point counts.</p>
+</div>
+</div>
+<h3 data-zh="评测规则">Rules</h3>
+<p data-zh="模型只接收一张图和物体的真实宽、高、深，一次生成可独立运行的 Blender Python 程序。禁止读取源网格、调用外部几何工具或迭代修订。">Given one image and the object's width, height and depth, the model must generate a standalone Blender Python script in one attempt. It cannot access the source mesh, use external geometry tools or revise the script.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#overview" class="logo"><img src="mark.svg" alt="">MAGICode</a><a href="#overview" data-zh="回到顶部 ↑">Back to top ↑</a></div></footer>
+<dialog id="modal" aria-labelledby="mt"><div class="dialoghead"><h3 id="mt"></h3><button aria-label="Close" id="x"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
+</body></html>
