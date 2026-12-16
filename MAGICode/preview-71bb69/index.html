@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>家具汇成标题 · MAGICode 试映</title>
+<link rel="icon" href="../mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#f0f6ff,#fafbff 54%,#f2f0ff);color:#171b31;font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center}
+main{width:min(100%,1032px);padding:clamp(16px,4vw,36px) clamp(12px,3vw,32px)}
+header,footer,.switch{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 4px 24px;font-size:13px;color:#626b85;letter-spacing:.06em}
+strong{display:flex;align-items:center;font:750 23px/1 system-ui;color:#15182a;letter-spacing:-1.2px}strong img{margin-right:7px}strong span{color:#4a55db}
+h1{font-size:clamp(23px,4vw,34px);margin:0 4px 6px;letter-spacing:-.035em}
+p{font-size:clamp(14px,2vw,17px);margin:0 4px 20px;color:#555f7a}
+video{width:100%;aspect-ratio:16/9;background:#eaf0ff;display:block;border-radius:14px;box-shadow:0 8px 30px #39456514;outline:1px solid #5860981a}
+[hidden]{display:none!important}.switch{gap:6px;padding:4px;border-radius:13px;background:#e4eafa;margin-top:20px}
+button{flex:1;border:0;border-radius:10px;background:transparent;padding:12px 2px;color:#515b74;line-height:1.5;font-family:inherit;font-size:clamp(13px,2vw,16px);cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:white;color:#3f48cb;font-weight:600;box-shadow:0 1px 5px #4c5b9c22}small{font-size:.84em;font-variant-numeric:tabular-nums;margin-left:6px}
+footer{margin:14px 4px 0;color:#606982;font-size:13px}a{color:#404cc5;text-underline-offset:4px;padding:9px 0}
+@media(orientation:landscape) and (max-height:520px){main{padding:6px;width:min(100%,calc(155svh - 54px))}header,h1,p,footer{display:none}.switch{margin-top:6px}button{padding:6px}}
+</style>
+<main>
+<header><strong><img src="../mark.svg" width="27" height="27" alt=""><span>MAGI</span>Code</strong>试映版</header>
+<h1>家具汇成标题</h1>
+<p>从 35 套住宅中取出家具，拼出 MAGICode。</p>
+<video controls playsinline webkit-playsinline preload="none" poster="poster.jpg" src="rooms.mp4" aria-label="从住宅到标题，再到家具巡览"><track kind="subtitles" src="zh.vtt" srclang="zh" label="简体中文" default></video>
+<video controls playsinline webkit-playsinline preload="none" poster="poster.jpg" src="title.mp4" aria-label="标题动效" hidden></video>
+<div class="switch" role="group" aria-label="选择片段">
+<button aria-pressed="true">完整转场<small>28 秒</small></button>
+<button aria-pressed="false">只看标题<small>10.5 秒</small></button>
+</div>
+<footer><span>横屏可放大观看</span><a href="rooms.mp4">直接打开视频 ↗</a></footer>
+</main>
+<script>
+const clips=[...document.querySelectorAll('video')],buttons=[...document.querySelectorAll('button')];
+function select(i,play){
+ clips.forEach((v,j)=>{if(i!==j)v.pause();v.hidden=i!==j;buttons[j].setAttribute('aria-pressed',String(i===j))});
+ const clip=clips[i];document.querySelector('footer a').href=clip.src;
+ if(play){clip.currentTime=0;clip.play().catch(()=>{})}
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i,true));
+if(location.hash==='#title')select(1,false);
+</script>
+</html>
