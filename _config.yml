@@ -1,1 +1,8 @@
 theme: jekyll-theme-slate
+title: zhenjiaa.github.io
+# Preserve the original Slate header and its GitHub link.
+github:
+  is_project_page: true
+  repository_url: https://github.com/zhenjiaa/zhenjiaa.github.io
+  owner_name: zhenjiaa
+  owner_url: https://github.com/zhenjiaa
